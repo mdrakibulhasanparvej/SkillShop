@@ -1,8 +1,6 @@
 "use client";
 
 import { IconRefresh } from "@tabler/icons-react";
-import AdminPayments from "@/components/modules/admin/AdminPayments";
-import AdminUsers from "@/components/modules/admin/AdminUsers";
 import EnrollmentStatusChart from "@/components/modules/stats/EnrollmentStatusChart";
 import StatCard from "@/components/modules/stats/StatCard";
 import { Button } from "@/components/ui/button";
@@ -25,7 +23,7 @@ export default function AdminDashboard() {
           Overview
         </h1>
         <p className="text-sm text-muted-foreground">
-          Platform users, workshops, enrollments and payments.
+          An overview of platform users, workshops and enrollments.
         </p>
       </div>
 
@@ -68,9 +66,6 @@ export default function AdminDashboard() {
           />
         </>
       )}
-
-      <AdminUsers />
-      <AdminPayments />
     </div>
   );
 }

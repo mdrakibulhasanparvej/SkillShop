@@ -105,7 +105,7 @@ export default function PaymentSuccess() {
             Go to my dashboard
           </Link>
           <Link
-            href="/courses"
+            href="/dashboard/student/courses"
             className={buttonVariants({ variant: "outline" })}
           >
             Browse more courses

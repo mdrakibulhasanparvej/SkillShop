@@ -14,6 +14,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { useGetProfileSuspense } from "@/hooks";
 import { adminRoutes } from "@/routes/admin.routes";
@@ -32,6 +33,7 @@ export function DashboardSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
   const { data } = useGetProfileSuspense();
 
   const profile = data?.data;
@@ -42,6 +44,10 @@ export function DashboardSidebar({
 
   // each role gets its own menu (student / instructor / admin)
   const routes = routesByRole[profile.role] ?? [];
+  // ignore a trailing slash so "/dashboard/student/" still matches
+  const normalizedPathname = pathname.replace(/\/+$/, "") || "/";
+  // closes the mobile sheet after navigation; harmless on desktop
+  const closeMobileSidebar = () => setOpenMobile(false);
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
@@ -49,7 +55,7 @@ export function DashboardSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton className="data-[slot=sidebar-menu-button]:p-1.5!">
-              <Link href="/">
+              <Link href="/" onClick={closeMobileSidebar}>
                 <Logo />
               </Link>
             </SidebarMenuButton>
@@ -63,14 +69,17 @@ export function DashboardSidebar({
               <SidebarGroupLabel>{r.title}</SidebarGroupLabel>
               <SidebarGroupContent>
                 {r.items.map((i) => {
-                  const isActive =
-                    pathname === i.url || pathname.startsWith(`${i.url}/`);
+                  // exact match only — Dashboard (/dashboard/<role>) must not
+                  // stay active on its child pages
+                  const isActive = normalizedPathname === i.url;
                   return (
                     <SidebarMenu key={`${i.title}-${i.url}`}>
                       <SidebarMenuItem>
                         <SidebarMenuButton
                           className="mb-1"
-                          render={<Link href={i.url} />}
+                          render={
+                            <Link href={i.url} onClick={closeMobileSidebar} />
+                          }
                           isActive={isActive}
                         >
                           <i.icon />

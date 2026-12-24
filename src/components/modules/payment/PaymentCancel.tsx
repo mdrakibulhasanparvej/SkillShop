@@ -59,7 +59,7 @@ export default function PaymentCancel() {
       <CardContent className="flex flex-col items-center gap-3">
         {busy && <Spinner />}
         <div className="flex flex-wrap justify-center gap-2">
-          <Link href="/courses" className={buttonVariants()}>
+          <Link href="/dashboard/student/courses" className={buttonVariants()}>
             <IconArrowLeft aria-hidden="true" />
             Back to courses
           </Link>

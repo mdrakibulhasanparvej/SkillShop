@@ -1,8 +1,6 @@
 "use client";
 
 import { IconRefresh } from "@tabler/icons-react";
-import InstructorCourses from "@/components/modules/course/InstructorCourses";
-import InstructorEnrollments from "@/components/modules/enrollment/InstructorEnrollments";
 import EnrollmentStatusChart from "@/components/modules/stats/EnrollmentStatusChart";
 import StatCard from "@/components/modules/stats/StatCard";
 import { Button } from "@/components/ui/button";
@@ -29,8 +27,7 @@ export default function InstructorDashboard() {
           Instructor dashboard
         </h1>
         <p className="text-sm text-muted-foreground">
-          Manage your workshops, approve paid enrollments and track your
-          revenue.
+          An overview of your workshops, students and revenue.
         </p>
       </div>
 
@@ -77,9 +74,6 @@ export default function InstructorDashboard() {
           />
         </>
       )}
-
-      <InstructorCourses />
-      <InstructorEnrollments />
     </div>
   );
 }
