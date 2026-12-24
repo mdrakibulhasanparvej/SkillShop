@@ -1,95 +1,86 @@
-# TaskOrbit
+# SkillShop Frontend
 
-TaskOrbit is a modern, role-based project management platform designed for teams to organize projects, track tasks, manage workflows, and collaborate seamlessly. This repository contains the Next.js frontend; the backend is powered by `taskorbit-backend`, accessed through typed API functions.
+Next.js (App Router) + TypeScript + Tailwind CSS frontend for SkillShop, a workshop booking platform.
 
-## What the system does
+The full project README (problem, roles, features, live links, design decisions) and the Bangla `CODE_GUIDE.md` live in the workspace root.
 
-The application provides account access and project management workflows for three roles:
+## Local setup
 
-- **Admin** manages platform-wide oversight, platform settings, users, projects, payments, and system reports.
-- **Project Manager** creates and manages projects, invites team members, plans project tasks, tracks progress on Kanban boards, and manages subscriptions.
-- **Team Member** tracks assigned tasks, updates task progress, collaborates via task comments and attachments, and receives real-time notifications.
+```bash
+npm install
+cp .env.example .env     # BACKEND_URL=http://localhost:5000
+npm run dev              # http://localhost:3000
+```
 
-Users can register, verify their email, sign in with credentials, or start Google OAuth. Route guards protect dashboard routes and restrict each dashboard to its authorized role.
+The browser calls `/api/*` on the Next.js origin. `next.config.ts` rewrites `/api/:path*` to `${BACKEND_URL}/api/v1/:path*`, so the httpOnly session cookie stays first-party.
 
-## Main routes
+### Environment variables
 
-| Route | Purpose |
+| Variable | Purpose |
 | --- | --- |
-| `/login`, `/registration` | Sign in and create an account |
-| `/forgot-password`, `/reset-password` | Password recovery with OTP |
-| `/oauth-progress` | Verify the session after Google OAuth and route to the user's dashboard |
-| `/admin/*` | Platform administration, users, projects, payments, settings |
-| `/project-manager/*` | Project management, task planning, team invitations, subscriptions |
-| `/team-member/*` | My tasks, task details, status updates, notifications |
-| `/pricing` | Public subscription plans and Stripe checkout |
-| `/contact` | Public contact inquiry form |
-| `/payment/success`, `/payment/cancel` | Stripe checkout return pages |
-| `/privacy-policy`, `/terms-of-service` | Public legal-information pages |
+| `BACKEND_URL` | Express backend origin, without `/api/v1` (e.g. `https://your-backend.vercel.app`) |
+| `NEXT_PUBLIC_ENABLE_GOOGLE_AUTH` | `true` to show the Google Identity Services button |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client id (same as backend `GOOGLE_CLIENT_ID`) |
 
-## Tech stack
+For Google login, add both `http://localhost:3000` and the live frontend origin to the Authorized JavaScript origins in Google Cloud Console.
 
-- Next.js App Router and React
-- TypeScript with strict checking
-- Tailwind CSS v4, shadcn-style UI primitives, and Base UI
-- TanStack Query for server state and cache management
-- TanStack Form and Zod for forms and validation
-- Recharts for dashboard analytics and visualizations
-- Biome for formatting and lint checks
-- `ofetch` for HTTP requests
+## Pages
 
-## Getting started
+| Route | Access | Description |
+| --- | --- | --- |
+| `/` | Public | Home with CTA to the catalog |
+| `/courses` | Public | Catalog: server-side search, category filter, sort, pagination |
+| `/courses/[id]` | Public | Course details, enroll & pay (Stripe Checkout redirect for students), reviews + review form |
+| `/register` | Public | Register as `STUDENT` or `INSTRUCTOR` (email OTP verification follows) |
+| `/registration` | Public | Redirects to `/register` |
+| `/registration/verify-email` | Public | OTP verification (opens session on success) |
+| `/login` | Public | Login, Google login, demo accounts; supports safe `?redirect=` |
+| `/forgot-password`, `/reset-password` | Public | OTP-based password reset |
+| `/payment/success`, `/payment/cancel` | Student | Stripe redirect landing pages (verify / cancel pending enrollment) |
+| `/dashboard/student` | Student | Stats + one chart, enrollment history with payment status, own reviews (edit/delete) |
+| `/dashboard/instructor` | Instructor | Stats + one chart, course CRUD (image upload), enrolled students (approve / complete / cancel) |
+| `/dashboard/admin` | Admin | Stats + one chart, users (search/filter/pagination, role change, block/unblock), all payments |
+| `/dashboard/profile` | Any signed-in role | Profile view/edit, avatar upload, password change |
 
-Use a supported Node.js LTS release and npm.
+Private pages use `AuthGuard` (`/login?redirect=<encoded path>`, only safe internal paths are accepted) and `RoleGuard` (own dashboard only; otherwise a 403 page). Each role has its own sidebar menu.
 
-1. Install dependencies:
+## Project structure
 
-   ```bash
-   npm install
-   ```
+```
+src/app/(public)/            # home, /courses, /courses/[id]
+src/app/(authentication)/    # login, register, registration redirect, verify-email, forgot/reset password
+src/app/dashboard/           # AuthGuard layout + role layouts (student, instructor, admin, profile)
+src/app/payment/             # Stripe success / cancel landing pages
+src/components/authentication/  # AuthGuard, RoleGuard, AccessDenied, VerifyEmail
+src/components/forms/        # Login, Register, ForgotPassword, ResetPassword
+src/components/Buttons/      # GoogleAuthButton (Google Identity Services), LogoutButton, ThemeToggleButton
+src/components/modules/
+  public/                    # PublicHeader
+  course/                    # CourseCatalog, CourseCard, CourseDetail, CourseFormDialog, InstructorCourses
+  enrollment/                # EnrollmentStatusBadge, InstructorEnrollments
+  payment/                   # PaymentSuccess, PaymentCancel
+  review/                    # ReviewForm, CourseReviews, MyReviews
+  stats/                     # StatCard, EnrollmentStatusChart (Recharts)
+  dashboard/                 # DashboardShell, Header, Sidebar, Footer, Student/Instructor/AdminDashboard
+  admin/                     # AdminUsers, AdminPayments
+  profile/                   # ProfilePage, ProfileAvatar, UserProfileBase
+  dashboard/                 # shell + menus
+src/api/                     # typed API functions (auth, user, admin, course, enrollment, payment, review, stats)
+src/hooks/                   # TanStack Query hooks
+src/schemas/                 # Zod schemas for forms
+src/types/                   # shared TypeScript types
+src/lib/                     # ofetch client, auth-redirect helpers, utils
+src/routes/                  # sidebar menus per role
+src/components/ui/           # shadcn-style UI primitives (Base UI)
+src/components/shared/       # Pagination, SearchInput, TableSkeleton, FormFields, Logo ...
+```
 
-2. Create `.env.local` in the project root and set the public API base URL pointing to `taskorbit-backend`:
+## Scripts
 
-   ```env
-   NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api/v1
-   ```
-
-   The URL should point to the `taskorbit-backend` API root that exposes `/auth`, `/users`, `/projects`, `/tasks`, `/comments`, `/attachments`, `/notifications`, `/payments`, `/contact`, and `/reports` endpoints. Do not commit `.env.local` or credentials.
-
-3. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-4. Open the local URL printed by Next.js (normally `http://localhost:3000`).
-
-## Available scripts
-
-| Command | Description |
+| Script | What it does |
 | --- | --- |
-| `npm run dev` | Start the Next.js development server |
-| `npm run build` | Create a production build |
-| `npm run start` | Serve a production build |
-| `npm run lint` | Run `biome check` |
-| `npm run format` | Format supported project files with Biome |
-
-## Application architecture
-
-### Routes and layouts
-
-`src/app` contains the App Router pages and layouts. Route groups organize authentication and dashboard UI without adding URL segments. The root layout configures the global styles, theme, React Query and tooltip providers, and toast notifications. Dashboard routes use an authentication guard, then each role's layout uses a role guard and the shared dashboard shell/sidebar.
-
-Role-specific sidebar navigation is described in `src/routes`. The API-facing UI is organized into feature modules under `src/components/modules`, while reusable controls are in `src/components/ui` and `src/components/shared`.
-
-### Data and API flow
-
-Feature functions in `src/api` make typed requests through the shared `src/lib/ofetch.ts` client. The client includes browser credentials so cookie-based sessions can be sent. Query hooks in `src/hooks` wrap these functions with TanStack Query, manage cache keys, and invalidate dependent data after mutations. Shared response and domain types live in `src/types`; form schemas are in `src/schemas`.
-
-### Authentication
-
-Credential sign-in and registration use the `/auth` API functions; email verification is handled through a verification code flow. Google OAuth begins with a browser redirect to the backend. After the provider callback, `/oauth-progress` requests the signed-in profile and redirects to the workspace associated with the role. The backend sets an httpOnly session cookie that is accepted by the browser and sent with credentialed API calls.
-
-### Payments
-
-Project managers can subscribe to PRO or BUSINESS plans via Stripe checkout. The backend creates the Stripe checkout session and returns its URL; the browser redirects to Stripe. Stripe returns the user to the success or cancel route where payment verification is handled.
+| `npm run dev` | Next dev server |
+| `npm run build` | Production build |
+| `npm run start` | Start production build |
+| `npm run lint` | `biome check` |
+| `npm run format` | `biome format --write` |
