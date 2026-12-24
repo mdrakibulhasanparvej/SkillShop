@@ -1,6 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getAdminUsers, updateAdminUser } from "@/api";
-import type { AdminUpdateUserPayload, AdminUsersQuery } from "@/types";
+import { getAdminPayments, getAdminUsers, updateAdminUser } from "@/api";
+import type {
+  AdminPaymentsQuery,
+  AdminUpdateUserPayload,
+  AdminUsersQuery,
+} from "@/types";
 
 export const useGetAdminUsers = (query: AdminUsersQuery = {}) => {
   return useQuery({
@@ -23,5 +27,12 @@ export const useUpdateAdminUser = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
     },
+  });
+};
+
+export const useGetAdminPayments = (query: AdminPaymentsQuery = {}) => {
+  return useQuery({
+    queryKey: ["admin", "payments", query],
+    queryFn: () => getAdminPayments(query),
   });
 };

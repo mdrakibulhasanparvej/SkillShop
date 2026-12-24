@@ -1,15 +1,11 @@
-import DashboardWelcome from "@/components/modules/dashboard/DashboardWelcome";
+import InstructorCourses from "@/components/modules/course/InstructorCourses";
+import InstructorEnrollments from "@/components/modules/enrollment/InstructorEnrollments";
 
 export default function InstructorDashboardPage() {
   return (
-    <DashboardWelcome
-      title="Instructor dashboard"
-      description="Create workshops, manage seats and see who enrolled."
-      upcoming={[
-        "Your stats (courses, seats taken, revenue)",
-        "Course create / edit / delete",
-        "Enrolled students with approve, cancel and complete actions",
-      ]}
-    />
+    <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-6 sm:px-6 lg:px-8">
+      <InstructorCourses />
+      <InstructorEnrollments />
+    </section>
   );
 }

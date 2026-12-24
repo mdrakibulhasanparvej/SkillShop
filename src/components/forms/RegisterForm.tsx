@@ -361,12 +361,6 @@ export function RegisterForm({
           </div>
         </CardContent>
       </Card>
-
-      <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our{" "}
-        <Link href="/terms-of-service">Terms of Service</Link> and{" "}
-        <Link href="/privacy-policy">Privacy Policy</Link>.
-      </FieldDescription>
     </div>
   );
 }

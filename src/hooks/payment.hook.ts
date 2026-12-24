@@ -1,48 +1,29 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  createStripeCheckout,
-  getMySubscription,
-  getPaymentHistory,
-  getPlans,
-  verifyPayment,
-} from "@/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { cancelPayment, verifyPayment } from "@/api";
+import type { CancelPaymentPayload, VerifyPaymentPayload } from "@/types";
 
-export const useCreateStripeCheckout = () => {
+export const useVerifyPayment = () => {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: createStripeCheckout,
+    mutationFn: (payload: VerifyPaymentPayload) => verifyPayment(payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["payments"] });
-      queryClient.invalidateQueries({ queryKey: ["subscription"] });
+      queryClient.invalidateQueries({ queryKey: ["enrollments"] });
+      queryClient.invalidateQueries({ queryKey: ["courses"] });
+      queryClient.invalidateQueries({ queryKey: ["stats"] });
     },
   });
 };
 
-export const useGetPaymentHistory = () => {
-  return useQuery({
-    queryKey: ["payments"],
-    queryFn: getPaymentHistory,
-  });
-};
+export const useCancelPayment = () => {
+  const queryClient = useQueryClient();
 
-export const useGetPlans = () => {
-  return useQuery({
-    queryKey: ["plans"],
-    queryFn: getPlans,
-  });
-};
-
-export const useGetMySubscription = () => {
-  return useQuery({
-    queryKey: ["subscription"],
-    queryFn: getMySubscription,
-  });
-};
-
-export const useVerifyPayment = (sessionId: string) => {
-  return useQuery({
-    queryKey: ["payments", "verify", sessionId],
-    queryFn: () => verifyPayment(sessionId),
-    enabled: Boolean(sessionId),
+  return useMutation({
+    mutationFn: (payload: CancelPaymentPayload) => cancelPayment(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enrollments"] });
+      queryClient.invalidateQueries({ queryKey: ["courses"] });
+      queryClient.invalidateQueries({ queryKey: ["stats"] });
+    },
   });
 };

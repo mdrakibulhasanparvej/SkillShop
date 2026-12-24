@@ -1,5 +1,7 @@
 import apiClient from "@/lib/ofetch";
 import type {
+  AdminPaymentRow,
+  AdminPaymentsQuery,
   AdminUpdateUserPayload,
   AdminUser,
   AdminUsersQuery,
@@ -29,5 +31,18 @@ export const updateAdminUser = (
   return apiClient<ApiResponse<AdminUser>>(`${prefix}/users/${userId}`, {
     method: "PATCH",
     body: payload,
+  });
+};
+
+/** GET /admin/payments — every payment attempt on the platform. */
+export const getAdminPayments = (query: AdminPaymentsQuery = {}) => {
+  const params = Object.fromEntries(
+    Object.entries(query).filter(
+      ([, value]) => value !== undefined && value !== "",
+    ),
+  );
+
+  return apiClient<ApiResponse<AdminPaymentRow[]>>(`${prefix}/payments`, {
+    query: params,
   });
 };
