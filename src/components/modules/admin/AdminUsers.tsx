@@ -143,7 +143,7 @@ export default function AdminUsers() {
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">Admin · User management</p>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -413,6 +413,6 @@ export default function AdminUsers() {
           </div>
         </>
       )}
-    </section>
+    </div>
   );
 }

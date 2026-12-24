@@ -27,6 +27,7 @@ import {
 import CourseCard from "./CourseCard";
 
 const PAGE_SIZE = 9;
+const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"];
 
 const SORT_ITEMS = [
   { label: "Newest", value: "newest" },
@@ -141,11 +142,8 @@ export default function CourseCatalog() {
 
       {isPending ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: PAGE_SIZE }).map((_, index) => (
-            <div
-              key={`course-skeleton-${index}`}
-              className="overflow-hidden rounded-lg border"
-            >
+          {SKELETON_KEYS.map((key) => (
+            <div key={key} className="overflow-hidden rounded-lg border">
               <Skeleton className="aspect-video w-full" />
               <div className="flex flex-col gap-2 p-4">
                 <Skeleton className="h-4 w-24" />

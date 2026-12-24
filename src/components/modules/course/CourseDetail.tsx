@@ -10,6 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { FetchError } from "ofetch";
 import EnrollmentStatusBadge from "@/components/modules/enrollment/EnrollmentStatusBadge";
+import CourseReviews from "@/components/modules/review/CourseReviews";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -264,6 +265,10 @@ export default function CourseDetail({ courseId }: { courseId: string }) {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      <div className="border-t pt-6">
+        <CourseReviews courseId={course.id} />
       </div>
     </section>
   );

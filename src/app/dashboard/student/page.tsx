@@ -1,15 +1,5 @@
-import DashboardWelcome from "@/components/modules/dashboard/DashboardWelcome";
+import StudentDashboard from "@/components/modules/dashboard/StudentDashboard";
 
 export default function StudentDashboardPage() {
-  return (
-    <DashboardWelcome
-      title="Student dashboard"
-      description="Find workshops, book a seat and keep track of your learning."
-      upcoming={[
-        "Your stats (enrollments, approved courses, reviews)",
-        "Enrollments with payment status",
-        "Your reviews",
-      ]}
-    />
-  );
+  return <StudentDashboard />;
 }
