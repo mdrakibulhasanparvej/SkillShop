@@ -17,14 +17,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import type { TaskOrbitRole, UserProfile } from "@/types";
+import type { Role, UserProfile } from "@/types";
 import formatDate from "@/utils/formatDate";
 import Detail from "./ProfileItemDetail";
 
-const roleNames: Record<TaskOrbitRole, string> = {
+const roleNames: Record<Role, string> = {
   ADMIN: "Administrator",
-  PROJECT_MANAGER: "Project Manager",
-  TEAM_MEMBER: "Team Member",
+  STUDENT: "Student",
+  INSTRUCTOR: "Instructor",
 };
 
 export default function UserProfileBase({ profile }: { profile: UserProfile }) {
@@ -32,9 +32,7 @@ export default function UserProfileBase({ profile }: { profile: UserProfile }) {
     <Card>
       <CardHeader>
         <CardTitle>Personal details</CardTitle>
-        <CardDescription>
-          Your account and membership information
-        </CardDescription>
+        <CardDescription>Your SkillShop account information</CardDescription>
         <CardAction>
           <UserProfileEditModal profile={profile} />
         </CardAction>
@@ -51,22 +49,22 @@ export default function UserProfileBase({ profile }: { profile: UserProfile }) {
         <Detail
           icon={IconCheck}
           label="Email verification"
-          value={profile.is_verified ? "Verified" : "Not verified"}
+          value={profile.isVerified ? "Verified" : "Not verified"}
         />
         <Detail
           icon={IconShieldCheck}
           label="Account status"
-          value={profile.user_status === "ACTIVE" ? "Active" : "Restricted"}
+          value={profile.isBlocked ? "Blocked" : "Active"}
         />
         <Detail
           icon={IconCalendar}
           label="Member since"
-          value={formatDate(profile.created_at)}
+          value={formatDate(profile.createdAt)}
         />
         <Detail
           icon={IconCalendar}
           label="Last updated"
-          value={formatDate(profile.updated_at)}
+          value={formatDate(profile.updatedAt)}
         />
       </CardContent>
     </Card>

@@ -6,14 +6,14 @@ export default function Logo() {
       <div className="relative h-10 w-10 shrink-0">
         <Image
           src="/brand-logo.png"
-          alt="TaskOrbit"
+          alt="SkillShop"
           fill
           priority
           className="object-contain py-1"
         />
       </div>
       <span className="text-primary font-bold text-lg tracking-tight whitespace-nowrap">
-        TaskOrbit
+        SkillShop
       </span>
     </div>
   );

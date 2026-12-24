@@ -17,10 +17,16 @@ import {
 } from "@/components/ui/sidebar";
 import { useGetProfileSuspense } from "@/hooks";
 import { adminRoutes } from "@/routes/admin.routes";
-import { projectManagerRoutes } from "@/routes/project-manager.routes";
-import { teamMemberRoutes } from "@/routes/team-member.routes";
-import type { TaskOrbitRole } from "@/types";
+import { instructorRoutes } from "@/routes/instructor.routes";
+import { studentRoutes } from "@/routes/student.routes";
+import type { Role } from "@/types";
 import DashboardFooter from "./DashboardFooter";
+
+const routesByRole: Record<Role, typeof studentRoutes> = {
+  ADMIN: adminRoutes,
+  INSTRUCTOR: instructorRoutes,
+  STUDENT: studentRoutes,
+};
 
 export function DashboardSidebar({
   ...props
@@ -34,18 +40,8 @@ export function DashboardSidebar({
     throw new Error("Profile response did not include user data.");
   }
 
-  // Nav source swap (Phase 03, plan.md §4): TaskOrbit roles only.
-  // profile.role still carries the legacy union TYPE until the cleanup phase
-  // retires it (§4 D5, §11.1) — same cast as AuthGuard.
-  const role = profile.role as TaskOrbitRole | null;
-  const routes =
-    role === "ADMIN"
-      ? adminRoutes
-      : role === "PROJECT_MANAGER"
-        ? projectManagerRoutes
-        : role === "TEAM_MEMBER"
-          ? teamMemberRoutes
-          : [];
+  // each role gets its own menu (student / instructor / admin)
+  const routes = routesByRole[profile.role] ?? [];
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
@@ -53,9 +49,9 @@ export function DashboardSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton className="data-[slot=sidebar-menu-button]:p-1.5!">
-              <a href="/">
+              <Link href="/">
                 <Logo />
-              </a>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -67,7 +63,8 @@ export function DashboardSidebar({
               <SidebarGroupLabel>{r.title}</SidebarGroupLabel>
               <SidebarGroupContent>
                 {r.items.map((i) => {
-                  const isActive = pathname === i.url;
+                  const isActive =
+                    pathname === i.url || pathname.startsWith(`${i.url}/`);
                   return (
                     <SidebarMenu key={`${i.title}-${i.url}`}>
                       <SidebarMenuItem>

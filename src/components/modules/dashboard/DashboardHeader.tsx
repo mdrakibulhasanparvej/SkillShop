@@ -41,7 +41,7 @@ export function DashboardHeader() {
               >
                 <Avatar>
                   <AvatarImage
-                    src={profile?.profile_url ?? undefined}
+                    src={profile?.avatarUrl ?? undefined}
                     alt={profile?.name ?? "User profile"}
                   />
                   <AvatarFallback>{initials}</AvatarFallback>

@@ -12,7 +12,7 @@ export default function DashboardFooter({ profile }: { profile: UserProfile }) {
       <div className="flex min-w-0 items-center gap-3">
         <Avatar className="size-9">
           <AvatarImage
-            src={profile?.profile_url ?? undefined}
+            src={profile?.avatarUrl ?? undefined}
             alt={profile?.name ?? "User profile"}
           />
           <AvatarFallback>{initials}</AvatarFallback>

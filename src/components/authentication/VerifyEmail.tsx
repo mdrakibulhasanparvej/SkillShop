@@ -1,10 +1,12 @@
 "use client";
 import { IconMail } from "@tabler/icons-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { FetchError } from "ofetch";
 import { useState } from "react";
 import { useResendOtp, useVerifyEmail } from "@/hooks";
+import { getSafeRedirect, roleDashboardPath } from "@/lib/auth-redirect";
 import triggerToast from "@/utils/triggerToast";
 import { Button } from "../ui/button";
 import { FieldError } from "../ui/field";
@@ -16,12 +18,14 @@ export default function VerifyEmail() {
   const [isInvalid, setIsInvalid] = useState(false);
   const [errMessage, setErrmessage] = useState("");
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const { mutate: verify, isPending } = useVerifyEmail();
   const { mutate: resendOtp } = useResendOtp();
 
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
+  const redirectParam = searchParams.get("redirect");
 
   if (!email) {
     return (
@@ -40,31 +44,37 @@ export default function VerifyEmail() {
       return;
     }
 
-    const data = {
-      email,
-      otp,
-    };
+    verify(
+      { email, otp },
+      {
+        onSuccess: (res) => {
+          if (!res.success || !res.data?.user) {
+            setIsInvalid(true);
+            setErrmessage(res.message || "Verification failed");
+            return;
+          }
 
-    verify(data, {
-      onSuccess: (res) => {
-        if (!res.success) {
+          // verify-email already opened a session (httpOnly cookies), so drop
+          // any cached 401 profile and continue straight to the destination
+          queryClient.removeQueries({ queryKey: ["profile"] });
+          triggerToast({
+            type: "success",
+            title: "Verification successful",
+            description: "Welcome to SkillShop",
+          });
+
+          const target =
+            getSafeRedirect(redirectParam) ??
+            roleDashboardPath(res.data.user.role);
+          router.replace(target);
+        },
+        onError: (err: FetchError) => {
+          const message = err.data?.message;
           setIsInvalid(true);
-          setErrmessage(res.message);
-        }
-        triggerToast({
-          type: "success",
-          title: "Verification successful",
-          description:
-            "Welcome to TaskOrbit. Please select your workspace to proceed",
-        });
-        router.push(`/login`);
+          setErrmessage(message || "Verification failed");
+        },
       },
-      onError: (err: FetchError) => {
-        const message = err.data?.message;
-        setIsInvalid(true);
-        setErrmessage(message);
-      },
-    });
+    );
   };
 
   const handleResendOtp = () => {
@@ -125,8 +135,8 @@ export default function VerifyEmail() {
           id="otp"
           name="otp"
           value={otp}
-          onChange={(e) => {
-            setOtp(e);
+          onChange={(value) => {
+            setOtp(value);
             setErrmessage("");
             setIsInvalid(false);
           }}

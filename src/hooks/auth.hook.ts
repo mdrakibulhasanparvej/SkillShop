@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import {
   forgotPassword,
+  googleLogin,
   login,
   logout,
   register,
@@ -26,6 +27,7 @@ export const useVerifyEmail = () => {
     mutationFn: verifyEmail,
   });
 };
+
 export const useLogout = () => {
   return useMutation({
     mutationFn: logout,
@@ -47,5 +49,11 @@ export const useForgotPassword = () => {
 export const useResetPassword = () => {
   return useMutation({
     mutationFn: resetPassword,
+  });
+};
+
+export const useGoogleLogin = () => {
+  return useMutation({
+    mutationFn: googleLogin,
   });
 };

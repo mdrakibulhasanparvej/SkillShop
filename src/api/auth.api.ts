@@ -1,96 +1,70 @@
 import apiClient from "@/lib/ofetch";
 import type {
   ApiResponse,
+  ForgotPasswordPayload,
   LoginPayload,
-  TaskOrbitLoginResponse,
-  TaskOrbitRole,
-  verifyEmailPayload,
+  LoginResponse,
+  RegisterPayload,
+  ResendOtpPayload,
+  ResetPasswordPayload,
+  VerifyEmailPayload,
+  VerifyEmailResponse,
 } from "@/types";
-import {
-  adaptLogin,
-  adaptVerifyEmail,
-  silenceLogoutNotLoggedIn,
-  type TaskOrbitVerifyEmailResponse,
-} from "./adapters";
 
 const prefix = "/auth";
 
-/**
- * JSON body of POST /auth/register — multipart and `photo` are dropped, `role`
- * comes from the visible register select (plan.md §5 A2, OQ-9).
- */
-interface RegisterApiPayload {
-  name: string;
-  email: string;
-  password: string;
-  role: TaskOrbitRole;
-}
-
-/** `{ email }` body shared by POST /auth/resend-otp and POST /auth/forgot-password. */
-interface EmailPayload {
-  email: string;
-}
-
-/** JSON body of POST /auth/reset-password (plan.md §5 A8). */
-interface ResetPasswordApiPayload {
-  email: string;
-  otp: string;
-  new_password: string;
-}
-
-export const login = async (payload: LoginPayload) => {
-  const raw = await apiClient<TaskOrbitLoginResponse>(`${prefix}/login`, {
+export const login = (payload: LoginPayload) => {
+  return apiClient<LoginResponse>(`${prefix}/login`, {
     method: "POST",
     body: payload,
   });
-
-  return adaptLogin(raw);
 };
 
-export const register = (payload: RegisterApiPayload) => {
+export const register = (payload: RegisterPayload) => {
   return apiClient<ApiResponse<undefined>>(`${prefix}/register`, {
     method: "POST",
     body: payload,
   });
 };
 
-export const verifyEmail = async (payload: verifyEmailPayload) => {
-  const raw = await apiClient<TaskOrbitVerifyEmailResponse>(
-    `${prefix}/verify-email`,
-    {
-      method: "POST",
-      body: payload,
-    },
-  );
-
-  return adaptVerifyEmail(raw);
+export const verifyEmail = (payload: VerifyEmailPayload) => {
+  return apiClient<VerifyEmailResponse>(`${prefix}/verify-email`, {
+    method: "POST",
+    body: payload,
+  });
 };
 
-export const logout = () => {
-  return silenceLogoutNotLoggedIn(() =>
-    apiClient<ApiResponse<undefined>>(`${prefix}/logout`, {
-      method: "POST",
-    }),
-  );
-};
-
-export const resendOtp = (payload: EmailPayload) => {
+export const resendOtp = (payload: ResendOtpPayload) => {
   return apiClient<ApiResponse<undefined>>(`${prefix}/resend-otp`, {
     method: "POST",
     body: payload,
   });
 };
 
-export const forgotPassword = (payload: EmailPayload) => {
+export const forgotPassword = (payload: ForgotPasswordPayload) => {
   return apiClient<ApiResponse<undefined>>(`${prefix}/forgot-password`, {
     method: "POST",
     body: payload,
   });
 };
 
-export const resetPassword = (payload: ResetPasswordApiPayload) => {
+export const resetPassword = (payload: ResetPasswordPayload) => {
   return apiClient<ApiResponse<undefined>>(`${prefix}/reset-password`, {
     method: "POST",
     body: payload,
+  });
+};
+
+/** Sends the Google Identity Services ID token to the backend for verification. */
+export const googleLogin = (idToken: string) => {
+  return apiClient<LoginResponse>(`${prefix}/google`, {
+    method: "POST",
+    body: { id_token: idToken },
+  });
+};
+
+export const logout = () => {
+  return apiClient<ApiResponse<undefined>>(`${prefix}/logout`, {
+    method: "POST",
   });
 };

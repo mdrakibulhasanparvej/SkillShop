@@ -3,13 +3,14 @@
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 import { useGetProfile } from "@/hooks";
-import type { TaskOrbitRole } from "@/types/user.types";
+import { loginRedirectPath } from "@/lib/auth-redirect";
+import type { Role } from "@/types";
 import AccessDenied from "./AccessDenied";
 import AuthLoading from "./AuthLoading";
 
 interface Props {
   children: ReactNode;
-  roles: TaskOrbitRole[];
+  roles: Role[];
 }
 
 export default function RoleGuard({ children, roles }: Props) {
@@ -21,12 +22,9 @@ export default function RoleGuard({ children, roles }: Props) {
     if (isPending) {
       return;
     }
-    if (isError || !profile) {
-      router.replace("/login");
-      return;
-    }
-    if (!profile.role) {
-      router.replace("/login");
+    if (isError || !profile?.role) {
+      const currentPath = `${window.location.pathname}${window.location.search}`;
+      router.replace(loginRedirectPath(currentPath));
     }
   }, [profile, isError, router, isPending]);
 
@@ -34,13 +32,9 @@ export default function RoleGuard({ children, roles }: Props) {
     return <AuthLoading />;
   }
 
-  // profile.role is still the legacy union until the profile API is swapped in
-  // Phase 03; the allow-list already speaks TaskOrbit roles (plan.md §4).
-  const isAuthorized = roles.includes(profile.role);
-
-  if (isAuthorized) {
+  if (roles.includes(profile.role)) {
     return <>{children}</>;
   }
 
-  return <AccessDenied />;
+  return <AccessDenied role={profile.role} />;
 }

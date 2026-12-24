@@ -1,7 +1,12 @@
 import { IconArrowLeft, IconShieldLock } from "@tabler/icons-react";
 import Link from "next/link";
+import { dashboardPaths } from "@/lib/auth-redirect";
+import type { Role } from "@/types";
 
-export default function AccessDenied() {
+export default function AccessDenied({ role }: { role?: Role }) {
+  const homeHref = role ? dashboardPaths[role] : "/";
+  const homeLabel = role ? "Go to my dashboard" : "Back to home";
+
   return (
     <section className=" min-h-screen flex flex-1 items-center justify-center px-5 py-16">
       <div className="w-full max-w-lg text-center">
@@ -24,16 +29,16 @@ export default function AccessDenied() {
           This area is restricted
         </h1>
         <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
-          You don&apos;t have access to this resource. If you think this is a
-          mistake, contact your administrator.
+          You don&apos;t have access to this page with your current role. Your
+          own dashboard has the pages that belong to your account.
         </p>
 
         <Link
           className="mt-8 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          href="/login"
+          href={homeHref}
         >
           <IconArrowLeft aria-hidden="true" className="size-4" />
-          Return to Login
+          {homeLabel}
         </Link>
       </div>
     </section>

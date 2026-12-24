@@ -1,72 +1,21 @@
-import {
-  IconBell,
-  IconChartBar,
-  IconCreditCard,
-  IconFolder,
-  IconMessage,
-  IconReport,
-  IconSettings,
-  IconUser,
-  IconUsers,
-} from "@tabler/icons-react";
+import { IconHome, IconUser } from "@tabler/icons-react";
 import type { Route } from "@/types";
 
-const prefix = "/admin";
+const prefix = "/dashboard/admin";
 
 export const adminRoutes: Route[] = [
   {
-    title: "Profile",
+    title: "Admin",
     items: [
+      {
+        title: "Dashboard",
+        url: `${prefix}`,
+        icon: IconHome,
+      },
       {
         title: "Profile",
-        url: `${prefix}`,
+        url: "/dashboard/profile",
         icon: IconUser,
-      },
-    ],
-  },
-  {
-    title: "Platform",
-    items: [
-      {
-        title: "Overview",
-        url: `${prefix}/overview`,
-        icon: IconChartBar,
-      },
-      {
-        title: "Notifications",
-        url: `${prefix}/notifications`,
-        icon: IconBell,
-      },
-      // Phase 08 admin domain (plan.md §10 step 17).
-      {
-        title: "Users",
-        url: `${prefix}/users`,
-        icon: IconUsers,
-      },
-      {
-        title: "Projects",
-        url: `${prefix}/projects`,
-        icon: IconFolder,
-      },
-      {
-        title: "Payments",
-        url: `${prefix}/payments`,
-        icon: IconCreditCard,
-      },
-      {
-        title: "Reports",
-        url: `${prefix}/reports`,
-        icon: IconReport,
-      },
-      {
-        title: "Settings",
-        url: `${prefix}/settings`,
-        icon: IconSettings,
-      },
-      {
-        title: "Contact",
-        url: `${prefix}/contact`,
-        icon: IconMessage,
       },
     ],
   },

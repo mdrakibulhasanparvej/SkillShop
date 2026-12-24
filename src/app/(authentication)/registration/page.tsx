@@ -1,11 +1,22 @@
-import { RegisterForm } from "@/components/forms/RegisterForm";
+import { redirect } from "next/navigation";
+import { getSafeRedirect } from "@/lib/auth-redirect";
 
-export default function RegisterPage() {
-  return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
-      <div className="w-full max-w-sm md:max-w-4xl">
-        <RegisterForm />
-      </div>
-    </div>
+interface RegistrationRedirectPageProps {
+  searchParams: Promise<{ redirect?: string | string[] }>;
+}
+
+/** `/registration` is kept as an alias and redirects to the canonical `/register`. */
+export default async function RegistrationRedirectPage({
+  searchParams,
+}: RegistrationRedirectPageProps) {
+  const params = await searchParams;
+  const redirectTo = getSafeRedirect(
+    typeof params.redirect === "string" ? params.redirect : null,
+  );
+
+  redirect(
+    redirectTo
+      ? `/register?redirect=${encodeURIComponent(redirectTo)}`
+      : "/register",
   );
 }

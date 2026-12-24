@@ -2,53 +2,35 @@ import apiClient from "@/lib/ofetch";
 import type {
   ApiResponse,
   ChangePasswordPayload,
-  TaskOrbitUserProfile,
+  User,
   UserProfileUpdatePayload,
 } from "@/types";
-import { adaptAvatarResponse, adaptProfile } from "./adapters";
 
 const prefix = "/users";
 
-/** U1 — GET /users/me (path + response adapted; plan.md §5 U1). */
-export const getProfile = async () => {
-  const raw = await apiClient<ApiResponse<TaskOrbitUserProfile>>(
-    `${prefix}/me`,
-  );
-  return adaptProfile(raw);
+/** GET /users/me — the signed-in user's full profile (camelCase fields). */
+export const getProfile = () => {
+  return apiClient<ApiResponse<User>>(`${prefix}/me`);
 };
 
-/**
- * U3 — PATCH /users/me/avatar. Multipart field renamed `picture` → `avatar`;
- * the updated-user response is adapted back to the old `data: string` contract
- * (plan.md §5 U3).
- */
-export const updatedProfilePicture = async (picture: File) => {
+/** PATCH /users/me/avatar — multipart upload, returns the new avatar URL. */
+export const updatedProfilePicture = (picture: File) => {
   const formData = new FormData();
   formData.append("avatar", picture);
 
-  const raw = await apiClient<ApiResponse<TaskOrbitUserProfile>>(
-    `${prefix}/me/avatar`,
-    {
-      method: "PATCH",
-      body: formData,
-    },
-  );
-  return adaptAvatarResponse(raw);
+  return apiClient<ApiResponse<{ avatarUrl: string }>>(`${prefix}/me/avatar`, {
+    method: "PATCH",
+    body: formData,
+  });
 };
 
-/** U2 — PATCH /users/me; payload is a superset (UI sends `name` only). */
-export const updateUserProfile = async (payload: UserProfileUpdatePayload) => {
-  const raw = await apiClient<ApiResponse<TaskOrbitUserProfile>>(
-    `${prefix}/me`,
-    {
-      method: "PATCH",
-      body: payload,
-    },
-  );
-  return adaptProfile(raw);
+export const updateUserProfile = (payload: UserProfileUpdatePayload) => {
+  return apiClient<ApiResponse<User>>(`${prefix}/me`, {
+    method: "PATCH",
+    body: payload,
+  });
 };
 
-/** U4 — PATCH /users/me/password (new; no legacy equivalent). */
 export const changePassword = (payload: ChangePasswordPayload) => {
   return apiClient<ApiResponse<undefined>>(`${prefix}/me/password`, {
     method: "PATCH",

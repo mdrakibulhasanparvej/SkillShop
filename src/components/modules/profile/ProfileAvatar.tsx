@@ -16,7 +16,7 @@ export default function ProfileAvatar({ profile }: { profile: UserProfile }) {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>();
   const { mutate: update, isPending } = useUpdateProfilePicture();
-  const imageUrl = previewUrl ?? profile.profile_url ?? undefined;
+  const imageUrl = previewUrl ?? profile.avatarUrl ?? undefined;
 
   useEffect(() => {
     if (!selectedImage) {
@@ -24,9 +24,9 @@ export default function ProfileAvatar({ profile }: { profile: UserProfile }) {
       return;
     }
 
-    const imageUrl = URL.createObjectURL(selectedImage);
-    setPreviewUrl(imageUrl);
-    return () => URL.revokeObjectURL(imageUrl);
+    const url = URL.createObjectURL(selectedImage);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
   }, [selectedImage]);
 
   function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
@@ -40,6 +40,15 @@ export default function ProfileAvatar({ profile }: { profile: UserProfile }) {
   const handleUpdatePicture = () => {
     update(selectedImage as File, {
       onSuccess: (res) => {
+        if (!res.success) {
+          triggerToast({
+            type: "error",
+            title: "Update failed",
+            description: res.message || "Please try again.",
+          });
+          return;
+        }
+
         triggerToast({
           type: "success",
           title: "Profile picture updated",
@@ -48,7 +57,7 @@ export default function ProfileAvatar({ profile }: { profile: UserProfile }) {
             "Your profile picture has been updated successfully.",
         });
         setSelectedImage(null);
-        setPreviewUrl(res.data);
+        setPreviewUrl(res.data?.avatarUrl);
       },
       onError: (error: FetchError) => {
         const message = error.data?.message;

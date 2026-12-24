@@ -30,24 +30,33 @@ import {
 } from "@/components/ui/select";
 import { useRegister } from "@/hooks";
 import { registerSchema } from "@/schemas";
-import type { TaskOrbitRole } from "@/types";
+import type { RegisterRole } from "@/types";
 import triggerToast from "@/utils/triggerToast";
 import GoogleAuthButton from "../Buttons/GoogleAuthButton";
 import { Spinner } from "../ui/spinner";
 
-const ROLE_ITEMS: { label: string; value: TaskOrbitRole }[] = [
-  { label: "Project Manager", value: "PROJECT_MANAGER" },
-  { label: "Team Member", value: "TEAM_MEMBER" },
+const ROLE_ITEMS: { label: string; value: RegisterRole }[] = [
+  { label: "Student — browse and book workshops", value: "STUDENT" },
+  { label: "Instructor — create and manage workshops", value: "INSTRUCTOR" },
 ];
+
+interface RegisterFormProps extends React.ComponentProps<"div"> {
+  redirectTo?: string | null;
+}
 
 export function RegisterForm({
   className,
+  redirectTo,
   ...props
-}: React.ComponentProps<"div">) {
+}: RegisterFormProps) {
   const [showPassword, setShowPassword] = useState(true);
 
   const { mutate: register, isPending } = useRegister();
   const router = useRouter();
+
+  const loginHref = redirectTo
+    ? `/login?redirect=${encodeURIComponent(redirectTo)}`
+    : "/login";
 
   const form = useForm({
     defaultValues: {
@@ -55,10 +64,7 @@ export function RegisterForm({
       email: "",
       password: "",
       confirmPassword: "",
-      role: "TEAM_MEMBER" as TaskOrbitRole,
-      // the upload UI is gone (plan.md §5 A2) — the field stays only so the
-      // unchanged registerSchema still parses this form's values.
-      photo: null as File | null,
+      role: "STUDENT" as RegisterRole,
     },
 
     validators: {
@@ -84,16 +90,23 @@ export function RegisterForm({
                 title: "Registration Failure",
                 description: res.message || "Internal Server error",
               });
+              return;
             }
+
             triggerToast({
               type: "success",
               title: "Verify your email",
               description:
                 res.message ||
-                "Please provide the 6 digit otp sent to your email",
+                "Please provide the 6 digit OTP sent to your email",
             });
             formApi.reset();
-            router.push(`/registration/verify-email?email=${value.email}`);
+
+            const params = new URLSearchParams({ email: value.email });
+            if (redirectTo) {
+              params.set("redirect", redirectTo);
+            }
+            router.push(`/registration/verify-email?${params.toString()}`);
           },
           onError: (err: FetchError) => {
             const message = err.data?.message;
@@ -124,7 +137,7 @@ export function RegisterForm({
               <div className="flex flex-col items-center gap-2 text-center">
                 <h1 className="text-2xl font-bold">Create your account</h1>
                 <p className="text-sm text-balance text-muted-foreground">
-                  Enter your email below to create your account
+                  Join SkillShop as a student or an instructor
                 </p>
               </div>
 
@@ -140,6 +153,7 @@ export function RegisterForm({
                         name={field.name}
                         id={field.name}
                         type="text"
+                        autoComplete="name"
                         onBlur={field.handleBlur}
                         placeholder="Your name"
                         onChange={(e) => field.handleChange(e.target.value)}
@@ -166,8 +180,9 @@ export function RegisterForm({
                         name={field.name}
                         id={field.name}
                         type="email"
+                        autoComplete="email"
                         onBlur={field.handleBlur}
-                        placeholder="m@example.com"
+                        placeholder="you@example.com"
                         onChange={(e) => field.handleChange(e.target.value)}
                         value={field.state.value}
                         aria-invalid={isInvalid}
@@ -180,7 +195,7 @@ export function RegisterForm({
                 }}
               </form.Field>
 
-              <Field className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <form.Field name="password">
                   {(field) => {
                     const isInvalid =
@@ -209,6 +224,7 @@ export function RegisterForm({
                             name={field.name}
                             id={field.name}
                             type={showPassword ? "text" : "password"}
+                            autoComplete="new-password"
                             onBlur={field.handleBlur}
                             placeholder="your password"
                             onChange={(e) => field.handleChange(e.target.value)}
@@ -254,6 +270,7 @@ export function RegisterForm({
                             name={field.name}
                             id={field.name}
                             type={showPassword ? "text" : "password"}
+                            autoComplete="new-password"
                             onBlur={field.handleBlur}
                             placeholder="confirm password"
                             onChange={(e) => field.handleChange(e.target.value)}
@@ -276,13 +293,15 @@ export function RegisterForm({
                     field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Role</FieldLabel>
+                      <FieldLabel htmlFor={field.name}>
+                        I am joining as
+                      </FieldLabel>
                       <Select
                         items={ROLE_ITEMS}
                         value={field.state.value}
                         onValueChange={(value) =>
                           field.handleChange(
-                            (value ?? "TEAM_MEMBER") as TaskOrbitRole,
+                            (value ?? "STUDENT") as RegisterRole,
                           )
                         }
                       >
@@ -322,10 +341,10 @@ export function RegisterForm({
                 Or
               </FieldSeparator>
 
-              <GoogleAuthButton isRegister />
+              <GoogleAuthButton isRegister redirectTo={redirectTo} />
 
               <FieldDescription className="text-center">
-                Already have an account? <Link href="/login">Sign in</Link>
+                Already have an account? <Link href={loginHref}>Sign in</Link>
               </FieldDescription>
             </FieldGroup>
           </form>

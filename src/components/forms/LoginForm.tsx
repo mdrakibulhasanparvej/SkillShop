@@ -1,6 +1,7 @@
 "use client";
 import { IconEye, IconEyeClosed } from "@tabler/icons-react";
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,45 +20,45 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useLogin } from "@/hooks";
+import { getSafeRedirect, roleDashboardPath } from "@/lib/auth-redirect";
 import { loginSchema } from "@/schemas";
-import type { TaskOrbitRole } from "@/types";
 import triggerToast from "@/utils/triggerToast";
 import GoogleAuthButton from "../Buttons/GoogleAuthButton";
 import { ButtonGroup } from "../ui/button-group";
 import { Spinner } from "../ui/spinner";
 
-const dashboardPaths: Record<TaskOrbitRole, string> = {
-  ADMIN: "/admin",
-  PROJECT_MANAGER: "/project-manager",
-  TEAM_MEMBER: "/team-member",
-};
-
 const DEMO_ACCOUNTS = [
   {
-    label: "TaskFlow Admin",
-    email: "admin@taskflow.dev",
+    label: "Admin",
+    email: "admin@skillshop.dev",
     password: "Admin@123",
   },
   {
-    label: "Manager",
-    email: "manager@taskflow.dev",
-    password: "Manager@123",
+    label: "Instructor",
+    email: "instructor@skillshop.dev",
+    password: "Instructor@123",
   },
   {
-    label: "Team Member",
-    email: "member@taskflow.dev",
-    password: "Member@123",
+    label: "Student",
+    email: "student@skillshop.dev",
+    password: "Student@123",
   },
 ];
 
-export function LoginForm({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+interface LoginFormProps extends React.ComponentProps<"div"> {
+  redirectTo?: string | null;
+}
+
+export function LoginForm({ className, redirectTo, ...props }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const { mutate: login, isPending } = useLogin();
+
+  const registerHref = redirectTo
+    ? `/register?redirect=${encodeURIComponent(redirectTo)}`
+    : "/register";
 
   const form = useForm({
     defaultValues: {
@@ -68,13 +69,9 @@ export function LoginForm({
       onSubmit: loginSchema,
     },
     onSubmit: ({ value }) => {
-      const data = {
-        email: value.email,
-        password: value.password,
-      };
-      login(data, {
+      login(value, {
         onSuccess: (res) => {
-          if (!res.success) {
+          if (!res.success || !res.data?.user) {
             triggerToast({
               type: "error",
               title: "Login Failure",
@@ -82,16 +79,20 @@ export function LoginForm({
             });
             return;
           }
+
+          // drop any cached 401 profile so the guards refetch as the new user
+          queryClient.removeQueries({ queryKey: ["profile"] });
+
           triggerToast({
             type: "success",
             title: "Login Successful",
-            description: "Welcome back to TaskOrbit",
+            description: "Welcome back to SkillShop",
           });
 
-          const role = res.data?.role;
-          role
-            ? router.push(dashboardPaths[role])
-            : router.push("/login");
+          const target =
+            getSafeRedirect(redirectTo) ??
+            roleDashboardPath(res.data.user.role);
+          router.replace(target);
         },
         onError: (err: FetchError) => {
           const message = err.data?.message;
@@ -121,7 +122,7 @@ export function LoginForm({
               <div className="flex flex-col items-center gap-2 text-center">
                 <h1 className="text-2xl font-bold">Welcome back</h1>
                 <p className="text-balance text-muted-foreground">
-                  Login to your TaskOrbit account
+                  Login to your SkillShop account
                 </p>
               </div>
 
@@ -137,8 +138,9 @@ export function LoginForm({
                         name={field.name}
                         id={field.name}
                         type="email"
+                        autoComplete="email"
                         onBlur={field.handleBlur}
-                        placeholder="m@example.com"
+                        placeholder="you@example.com"
                         required
                         onChange={(e) => field.handleChange(e.target.value)}
                         value={field.state.value}
@@ -179,6 +181,7 @@ export function LoginForm({
                           name={field.name}
                           id={field.name}
                           type={showPassword ? "text" : "password"}
+                          autoComplete="current-password"
                           onBlur={field.handleBlur}
                           placeholder="your password"
                           onChange={(e) => field.handleChange(e.target.value)}
@@ -211,7 +214,7 @@ export function LoginForm({
                 Or
               </FieldSeparator>
 
-              <GoogleAuthButton />
+              <GoogleAuthButton redirectTo={redirectTo} />
 
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
                 Or Login as
@@ -236,7 +239,7 @@ export function LoginForm({
 
               <FieldDescription className="text-center">
                 Don&apos;t have an account?{" "}
-                <Link href="/registration">Sign up</Link>
+                <Link href={registerHref}>Sign up</Link>
               </FieldDescription>
             </FieldGroup>
           </form>
