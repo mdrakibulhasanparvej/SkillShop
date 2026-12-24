@@ -11,7 +11,7 @@ import Link from "next/link";
 import type { FetchError } from "ofetch";
 import EnrollmentStatusBadge from "@/components/modules/enrollment/EnrollmentStatusBadge";
 import CourseReviews from "@/components/modules/review/CourseReviews";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -86,14 +86,10 @@ export default function CourseDetail({ courseId }: { courseId: string }) {
                 <IconRefresh aria-hidden="true" />
                 Try again
               </Button>
-              <Button
-                render={
-                  <Link href="/courses">
-                    <IconArrowLeft aria-hidden="true" />
-                    All courses
-                  </Link>
-                }
-              />
+              <Link href="/courses" className={buttonVariants()}>
+                <IconArrowLeft aria-hidden="true" />
+                All courses
+              </Link>
             </div>
           </CardContent>
         </Card>
@@ -207,15 +203,12 @@ export default function CourseDetail({ courseId }: { courseId: string }) {
             <div className="border-t pt-4">
               {!profile ? (
                 <div className="flex flex-col gap-2">
-                  <Button
-                    render={
-                      <Link
-                        href={`/login?redirect=${encodeURIComponent(`/courses/${course.id}`)}`}
-                      />
-                    }
+                  <Link
+                    href={`/login?redirect=${encodeURIComponent(`/courses/${course.id}`)}`}
+                    className={buttonVariants()}
                   >
                     Login to enroll
-                  </Button>
+                  </Link>
                   <p className="text-xs text-muted-foreground">
                     Sign in with a student account to book a seat.
                   </p>
@@ -234,12 +227,12 @@ export default function CourseDetail({ courseId }: { courseId: string }) {
                   <p className="text-xs leading-5 text-muted-foreground">
                     {ENROLLMENT_MESSAGES[myEnrollment.status]}
                   </p>
-                  <Button
-                    variant="outline"
-                    render={<Link href="/dashboard/student" />}
+                  <Link
+                    href="/dashboard/student"
+                    className={buttonVariants({ variant: "outline" })}
                   >
                     Go to my dashboard
-                  </Button>
+                  </Link>
                 </div>
               ) : seatsLeft === 0 ? (
                 <Button disabled className="w-full">

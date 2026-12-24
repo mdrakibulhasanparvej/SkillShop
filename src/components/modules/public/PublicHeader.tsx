@@ -3,7 +3,7 @@
 import Link from "next/link";
 import ThemeToggleButton from "@/components/Buttons/ThemeToggleButton";
 import Logo from "@/components/shared/Logo";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { useGetProfile } from "@/hooks";
 import { roleDashboardPath } from "@/lib/auth-redirect";
 
@@ -29,15 +29,23 @@ export default function PublicHeader() {
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggleButton />
           {profile ? (
-            <Button render={<Link href={roleDashboardPath(profile.role)} />}>
+            <Link
+              href={roleDashboardPath(profile.role)}
+              className={buttonVariants()}
+            >
               Dashboard
-            </Button>
+            </Link>
           ) : (
             <>
-              <Button variant="ghost" render={<Link href="/login" />}>
+              <Link
+                href="/login"
+                className={buttonVariants({ variant: "ghost" })}
+              >
                 Login
-              </Button>
-              <Button render={<Link href="/register" />}>Register</Button>
+              </Link>
+              <Link href="/register" className={buttonVariants()}>
+                Register
+              </Link>
             </>
           )}
         </div>

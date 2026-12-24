@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import type { FetchError } from "ofetch";
 import { useEffect, useRef } from "react";
 import EnrollmentStatusBadge from "@/components/modules/enrollment/EnrollmentStatusBadge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -101,12 +101,15 @@ export default function PaymentSuccess() {
         )}
 
         <div className="flex flex-wrap justify-center gap-2">
-          <Button render={<Link href="/dashboard/student" />}>
+          <Link href="/dashboard/student" className={buttonVariants()}>
             Go to my dashboard
-          </Button>
-          <Button variant="outline" render={<Link href="/courses" />}>
+          </Link>
+          <Link
+            href="/courses"
+            className={buttonVariants({ variant: "outline" })}
+          >
             Browse more courses
-          </Button>
+          </Link>
         </div>
       </CardContent>
     </Card>

@@ -1,6 +1,6 @@
 import { IconArrowRight, IconSchool } from "@tabler/icons-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function HomePage() {
   return (
@@ -18,20 +18,16 @@ export default function HomePage() {
         students enroll, pay securely and track their progress.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button
-          size="lg"
-          render={
-            <Link href="/courses">
-              Browse courses
-              <IconArrowRight aria-hidden="true" />
-            </Link>
-          }
-        />
-        <Button
-          size="lg"
-          variant="outline"
-          render={<Link href="/register">Create an account</Link>}
-        />
+        <Link href="/courses" className={buttonVariants({ size: "lg" })}>
+          Browse courses
+          <IconArrowRight aria-hidden="true" />
+        </Link>
+        <Link
+          href="/register"
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+        >
+          Create an account
+        </Link>
       </div>
     </section>
   );

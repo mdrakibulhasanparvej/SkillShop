@@ -7,7 +7,7 @@ import MyReviews from "@/components/modules/review/MyReviews";
 import EnrollmentStatusChart from "@/components/modules/stats/EnrollmentStatusChart";
 import StatCard from "@/components/modules/stats/StatCard";
 import TableSkeleton from "@/components/shared/TableSkeleton";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -96,15 +96,13 @@ export default function StudentDashboard() {
               Every workshop you booked, with its payment status.
             </p>
           </div>
-          <Button
-            variant="outline"
-            render={
-              <Link href="/courses">
-                <IconBook aria-hidden="true" />
-                Browse courses
-              </Link>
-            }
-          />
+          <Link
+            href="/courses"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <IconBook aria-hidden="true" />
+            Browse courses
+          </Link>
         </div>
 
         {enrollmentsQuery.isPending ? (
@@ -133,9 +131,9 @@ export default function StudentDashboard() {
               <p className="text-sm">
                 Browse the catalog and book your first seat.
               </p>
-              <Button className="mt-2" render={<Link href="/courses" />}>
+              <Link href="/courses" className={`mt-2 ${buttonVariants()}`}>
                 Browse courses
-              </Button>
+              </Link>
             </CardContent>
           </Card>
         ) : (

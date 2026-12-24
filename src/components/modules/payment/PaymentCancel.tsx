@@ -4,7 +4,7 @@ import { IconArrowLeft, IconCircleX } from "@tabler/icons-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -59,17 +59,16 @@ export default function PaymentCancel() {
       <CardContent className="flex flex-col items-center gap-3">
         {busy && <Spinner />}
         <div className="flex flex-wrap justify-center gap-2">
-          <Button
-            render={
-              <Link href="/courses">
-                <IconArrowLeft aria-hidden="true" />
-                Back to courses
-              </Link>
-            }
-          />
-          <Button variant="outline" render={<Link href="/dashboard/student" />}>
+          <Link href="/courses" className={buttonVariants()}>
+            <IconArrowLeft aria-hidden="true" />
+            Back to courses
+          </Link>
+          <Link
+            href="/dashboard/student"
+            className={buttonVariants({ variant: "outline" })}
+          >
             Go to my dashboard
-          </Button>
+          </Link>
         </div>
       </CardContent>
     </Card>
